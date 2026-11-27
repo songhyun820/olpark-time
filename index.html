@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>올팍타임 — 올림픽공원 방문 타이밍 안내</title>
+<style>
+:root{--bg:#f5f7f6;--card:#fff;--ink:#16211d;--sub:#5d6b66;--line:#dfe6e3;--brand:#0b6b4f;--brand2:#e3f3ec;--ok:#2e9e6b;--busy:#e5a100;--full:#d6453d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;line-height:1.55}
+header{background:var(--brand);color:#fff;padding:22px 16px 16px}
+header h1{margin:0;font-size:24px;letter-spacing:-.5px}
+header p{margin:4px 0 0;opacity:.9;font-size:14px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:none;padding:13px 14px;font-size:15px;font-weight:600;color:var(--sub);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-family:inherit}
+nav button.on{color:var(--brand);border-color:var(--brand)}
+main{padding:18px 0 40px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:18px}
+.card .hint{color:var(--sub);font-size:13px;margin:0 0 12px}
+.form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{font-size:13px;color:var(--sub);display:flex;flex-direction:column;gap:4px}
+select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:110px}
+.result{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}
+.sum{margin-top:16px;padding:13px 16px;border-radius:12px;background:var(--brand);color:#fff;font-size:16px;font-weight:600;line-height:1.5}
+.sum b{color:#ffe08a}
+.kpi{border-radius:12px;padding:14px;background:var(--brand2)}
+.kpi b{display:block;font-size:24px;letter-spacing:-.5px}
+.kpi span{font-size:13px;color:var(--sub)}
+.badge,.kpi .badge{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-size:13px;font-weight:700;vertical-align:middle}
+.heat{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;font-size:11px;min-width:640px}
+.heat div{height:26px;display:flex;align-items:center;justify-content:center;border-radius:3px}
+.heat .h{color:var(--sub);height:18px}
+.heat .c{cursor:pointer;color:transparent}
+.heat .c:hover,.heat .c.sel{outline:2px solid var(--ink);color:#fff;font-weight:700}
+.scroll{overflow-x:auto}
+.legend{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub);margin-top:8px}
+.legend i{width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,#fff7d6,#faaa50,#be2828)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;margin-top:8px}
+.bars div{flex:1;background:var(--brand);border-radius:3px 3px 0 0;position:relative;min-width:6px}
+.bars div.we{background:#e08a2b}
+.bars div span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--sub);white-space:nowrap}
+.zone{display:grid;grid-template-columns:54px 1fr 215px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden}
+.stack i{display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right;white-space:nowrap}
+.note{font-size:12.5px;color:var(--sub)}
+.lnk{border:1px solid var(--brand);background:#fff;color:var(--brand);border-radius:99px;font:inherit;font-size:11.5px;padding:1px 8px;cursor:pointer;white-space:nowrap}
+.lnk:hover{background:var(--brand2)}
+footer{border-top:1px solid var(--line);padding:18px 0 30px;font-size:12.5px;color:var(--sub)}
+footer a{color:var(--brand)}
+@media(max-width:560px){.zone{grid-template-columns:44px 1fr}.zone .t{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>올팍타임</h1>
+<p>올림픽공원, 몇 시에 가면 덜 붐빌까? — 한국체육산업개발 공공데이터로 만든 방문 타이밍 안내</p>
+</div></header>
+<nav><div class="wrap" id="tabs">
+<button data-t="time" class="on">방문 타이밍</button>
+<button data-t="zone">주차구역</button>
+<button data-t="month">월별 추이</button>
+<button data-t="course">강좌 찾기</button>
+<button data-t="faq">자주 묻는 질문</button>
+</div></nav>
+<main class="wrap">
+
+<section id="time" class="on">
+ <div class="card">
+  <h2>언제 도착하면 좋을까요?</h2>
+  <p class="hint">요일과 도착 희망 시각을 고르면, 실제 입·출차 기록으로 계산한 붐빔 정도와 더 한가한 시각을 알려 드립니다.</p>
+  <div class="form">
+   <label>요일<select id="wd"></select></label>
+   <label>도착 희망 시각<select id="hr"></select></label>
+   <label>조정 가능 범위<select id="flex"><option value="1">앞뒤 1시간</option><option value="2" selected>앞뒤 2시간</option><option value="3">앞뒤 3시간</option></select></label>
+  </div>
+  <div class="sum" id="sum" role="status" aria-live="polite"></div>
+  <div class="result" id="res"></div>
+  <p id="alt" style="margin:12px 0 0;font-size:14px"></p>
+  <p id="tip" style="margin:6px 0 0;font-size:14px"></p>
+  <p class="note" id="resnote"></p>
+ </div>
+ <div class="card">
+  <h2>요일 × 시간대 붐빔 지도</h2>
+  <p class="hint">색이 진할수록 많습니다. 칸을 누르면 위 안내가 바뀝니다.</p>
+  <div class="form" style="margin-bottom:10px"><label>보기<select id="hm"><option value="occupancy">공원 안에 주차된 차 (붐빔)</option><option value="entries">들어오는 차 (입차)</option><option value="exits">나가는 차 (출차)</option><option value="subway">공원 앞 지하철역 4곳 하차 (평일엔 출퇴근 포함)</option></select></label></div>
+  <div class="scroll"><div class="heat" id="heat"></div></div>
+  <div class="legend">한가 <i></i> 붐빔</div>
+  <p class="note" id="hmnote" style="margin:6px 0 0"></p>
+ </div>
+ <div class="card">
+  <h2>얼마나 머무르나요?</h2>
+  <p class="hint">주차 시간(입차~출차) 분포</p>
+  <div id="stay"></div>
+ </div>
+ <div class="card">
+  <h2>날짜별 입차 대수</h2>
+  <p class="hint" id="dailyhint"></p>
+  <div class="bars" id="daily"></div>
+  <p class="note" style="margin-top:26px">주황색 = 토·일요일</p>
+ </div>
+</section>
+
+<section id="zone">
+ <div class="card">
+  <h2>어느 주차구역이 먼저 찰까요?</h2>
+  <p class="hint" id="zonehint"></p>
+  <div id="zones"></div>
+  <div class="legend" style="gap:14px"><span><span class="badge" style="background:var(--ok)">원활</span></span><span><span class="badge" style="background:var(--busy)">혼잡</span></span><span><span class="badge" style="background:var(--full)">만차</span></span></div>
+ </div>
+ <div class="card"><h2>기록이 남은 요일</h2><p class="hint">혼잡 상태 기록 건수 — 기록은 주로 붐비는 날에 남습니다.</p><div class="bars" id="cwd"></div><p style="margin-top:26px"></p></div>
+</section>
+
+<section id="month">
+ <div class="card">
+  <h2>달마다 얼마나 붐비나요?</h2>
+  <p class="hint">월별 주차 대수 (3개년 평균과 연도별 값)</p>
+  <div class="form"><label>장소<select id="place"></select></label></div>
+  <div class="bars" id="mbars" style="height:170px;margin-top:14px"></div>
+  <p style="margin-top:26px" class="note" id="mnote"></p>
+  <div class="scroll"><table id="mtable"></table></div>
+ </div>
+ <div class="card">
+  <h2>테니스장 이용자 수</h2>
+  <p class="hint">월별 이용자 (월회원 + 일일입장)</p>
+  <div class="bars" id="tbars"></div><p style="margin-top:26px" class="note" id="tnote"></p>
+ </div>
+</section>
+
+<section id="course">
+ <div class="card">
+  <h2>내 시간에 맞는 강좌 찾기</h2>
+  <p class="hint" id="chint"></p>
+  <div class="form">
+   <label>센터<select id="cc"></select></label>
+   <label>종목<select id="cs"></select></label>
+   <label>요일<select id="cd"><option value="">전체</option><option>월</option><option>화</option><option>수</option><option>목</option><option>금</option><option>토</option><option>일</option></select></label>
+   <label>시작 시각<select id="ct"><option value="">전체</option><option value="6-9">새벽·아침 (06~09시)</option><option value="9-12">오전 (09~12시)</option><option value="12-18">오후 (12~18시)</option><option value="18-24">저녁 (18시 이후)</option></select></label>
+   <label>월 수강료 상한<select id="cf"><option value="">제한 없음</option><option value="50000">5만 원</option><option value="80000">8만 원</option><option value="120000">12만 원</option></select></label>
+   <label>검색어<input id="cq" placeholder="예: 수영, 필라테스"></label>
+  </div>
+  <p class="note" id="ccount" style="margin-top:12px"></p>
+  <div class="scroll"><table id="ctable"></table></div>
+ </div>
+</section>
+
+<section id="faq">
+ <div class="card"><h2>자주 묻는 질문</h2><p class="hint">공원 이용 전 확인하면 좋은 내용</p>
+ <div class="form"><label>검색어<input id="fq" placeholder="예: 주차, 반려견, 드론"></label></div>
+ <div id="faqs" style="margin-top:10px"></div></div>
+</section>
+</main>
+
+<footer><div class="wrap">
+<b>데이터 출처</b> — 공공데이터포털(data.go.kr) 한국체육산업개발주식회사 개방 데이터 9종 + 서울교통공사 역별 일별 시간대별 승하차인원(2025) (모두 이용허락범위 제한 없음)<br>
+<span id="src"></span><br>
+이 서비스는 과거 기록의 통계이며 실시간 상황과 다를 수 있습니다. 공연·행사가 있는 날은 평소보다 붐빕니다. 비공식 시범 서비스입니다.
+</div></footer>
+
+<script src="data.js"></script>
+<script>
+const D=window.DATA,$=s=>document.querySelector(s),WD=["월","화","수","목","금","토","일"];
+let READY=false;   // 처음 열 때 들어온 공유 링크를 읽기 전에는 주소를 바꾸지 않는다
+const setHash=(tab,o)=>{if(!READY)return;const q=new URLSearchParams(Object.entries(o||{}).filter(e=>e[1]!==""&&e[1]!=null)).toString();history.replaceState(null,"","#"+tab+(q?"?"+q:""))};
+const fmt=n=>Math.round(n).toLocaleString("ko-KR");
+const show=t=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===t));
+};
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{show(b.dataset.t);history.replaceState(null,"","#"+b.dataset.t)});
+/* ---------- 방문 타이밍 ---------- */
+const occ=D.park.occupancy,ent=D.park.entries,flat=occ.flat(),omax=Math.max(...flat);
+const ZQ=[...D.cong.zones].sort((a,b)=>b.full/b.n-a.full/a.n);   // 만차 비율 높은 순
+const sorted=[...flat].sort((a,b)=>a-b);
+const pct=v=>sorted.findIndex(x=>x>=v)/sorted.length;           // 전체 168칸 중 백분위
+const level=v=>{const r=v/omax;return r<.4?["여유","var(--ok)"]:r<.7?["보통","var(--busy)"]:["붐빔","var(--full)"]};
+const color=(v,mx=omax)=>{const r=v/mx;const a=[255,247,214],b=[250,170,80],c=[190,40,40];   // 노랑→주황→진빨강: 밝기가 한쪽으로만 변해 색약에도 구분됨
+  const m=(p,q,t)=>p.map((x,i)=>Math.round(x+(q[i]-x)*t));const k=r<.5?m(a,b,r*2):m(b,c,(r-.5)*2);return `rgb(${k})`};
+$("#wd").innerHTML=WD.map((w,i)=>`<option value="${i}">${w}요일</option>`).join("");
+$("#hr").innerHTML=[...Array(18)].map((_,i)=>`<option value="${i+6}">${i+6}시</option>`).join("");
+const today=(new Date().getDay()+6)%7;$("#wd").value=today;$("#hr").value=14;
+function drawHeat(){
+  const k=$("#hm").value,sub=k==="subway",M=sub?D.subway.alight:D.park[k],mx=Math.max(...M.flat().filter(v=>v!=null)),
+    lab={occupancy:"동시 주차",entries:"시간당 입차",exits:"시간당 출차",subway:"시간당 공원 앞 지하철역 4곳 하차"}[k],unit=sub?"명":"대";
+  let h='<div class="h"></div>'+[...Array(24)].map((_,i)=>`<div class="h">${i}</div>`).join("");
+  M.forEach((row,w)=>{h+=`<div class="h" style="height:26px;font-size:13px">${WD[w]}</div>`+row.map((v,i)=>v==null?
+    `<div class="c" data-w="${w}" data-h="${i}" style="background:#eef1f0" title="${WD[w]} ${i}시 · 자료 없음(6시 이전)">-</div>`:
+    `<div class="c" tabindex="0" role="button" aria-label="${WD[w]}요일 ${i}시 ${lab} 약 ${fmt(v)}${unit}" data-w="${w}" data-h="${i}" style="background:${color(v,mx)}" title="${WD[w]} ${i}시 · ${lab} 약 ${fmt(v)}${unit}">${Math.round(v/mx*100)}</div>`).join("")});
+  $("#hmnote").textContent=sub?`서울교통공사 승하차인원(1~8호선, 9호선 2·3단계, ${D.subway.period[0]}~${D.subway.period[1]}) 중 올림픽공원(5·9호선)·몽촌토성(8호선)·한성백제(9호선) 하차 인원을 합친 요일·시간대별 평균. 평일 8시·18시 전후는 출퇴근 하차가 많이 섞여 있습니다.`:"";
+  $("#heat").innerHTML=h;
+  if($("#wd"))document.querySelectorAll(".heat .c").forEach(c=>c.classList.toggle("sel",+c.dataset.w===+$("#wd").value&&+c.dataset.h===+$("#hr").value));
+  $("#heat").onclick=e=>{const c=e.target.closest(".c");if(!c)return;$("#wd").value=c.dataset.w;const hh=Math.min(23,Math.max(6,+c.dataset.h));$("#hr").value=hh;advise();share()};
+  $("#heat").onkeydown=e=>{if((e.key==="Enter"||e.key===" ")&&e.target.closest(".c")){e.preventDefault();e.target.closest(".c").click()}};
+}
+function advise(){
+  const w=+$("#wd").value,h=+$("#hr").value,f=+$("#flex").value,v=occ[w][h],[lv,col]=level(v);
+  let best=h;for(let k=Math.max(6,h-f);k<=Math.min(23,h+f);k++)if(occ[w][k]<occ[w][best])best=k;
+  const save=v>0?Math.round((1-occ[w][best]/v)*100):0;
+  const sm=D.park.stayMedian[w][h];
+  const peak=occ[w].indexOf(Math.max(...occ[w]));
+  const ex=D.park.exits[w],xpk=ex.indexOf(Math.max(...ex));
+  const depOf=(hh)=>{const m=D.park.stayMedian[w][hh];return m==null?null:hh+Math.round(m/60)};   // 도착 시각 + 방문 차량 주차 시간 중앙값
+  const hl=x=>x>=24?`다음 날 ${x-24}시`:`${x}시`,dep=depOf(h),depB=depOf(best),near=x=>x!=null&&x<24&&Math.abs(x-xpk)<=1;
+  $("#res").innerHTML=`
+   <div class="kpi"><span>${WD[w]}요일 ${h}시 붐빔 정도</span><b><span class="badge" style="background:${col}">${lv}</span> ${Math.round(v/omax*100)}<small style="font-size:14px"> / 100</small></b><span>동시 주차 약 ${fmt(v)}대 · 이 시간 입차 약 ${fmt(ent[w][h])}대</span></div>
+   <div class="kpi"><span>추천 도착 시각</span><b>${best}시${best===h?" (지금 계획 그대로)":""}</b><span>${best===h?"조정 범위 안에서 가장 한가한 시각입니다":`${h}시보다 주차된 차가 약 ${save}% 적습니다`}</span></div>
+   <div class="kpi"><span>${WD[w]}요일 가장 붐비는 시각</span><b>${peak}시</b><span>동시 주차 약 ${fmt(occ[w][peak])}대</span></div>
+   <div class="kpi"><span>이 시간에 온 방문 차량의 주차 시간(중앙값)</span><b>${sm==null?"기록 부족":sm>=60?Math.floor(sm/60)+"시간 "+(sm%60)+"분":sm+"분"}</b><span>30분 미만 통과 차량 제외 · 전체 방문 중앙값 ${D.park.stayMedianVisit}분${dep!=null?` → ${hl(dep)}쯤 출차 예상`:""}</span></div>
+   <div class="kpi"><span>${WD[w]}요일 나가는 차가 몰리는 시각</span><b>${xpk}시</b><span>시간당 약 ${fmt(ex[xpk])}대 출차${near(dep)?" · 예상 출차 시각과 겹칩니다 — 조금 일찍 나오면 출구가 덜 붐빕니다":" · 이 시각을 피하면 출구 대기가 짧습니다"}</span></div>
+   <div class="kpi"><span>주차구역 고르기 (혼잡 때 남은 만차 기록 비율)</span><b style="font-size:19px">${ZQ.slice(-2).reverse().map(z=>z.zone).join("·")} 만차 기록 적음</b><span>먼저 차는 구역 ${ZQ.slice(0,2).map(z=>`${z.zone} ${Math.round(z.full/z.n*100)}%`).join(", ")} · 덜 차는 구역 ${ZQ.slice(-2).reverse().map(z=>`${z.zone} ${Math.round(z.full/z.n*100)}%`).join(", ")}</span></div>`;
+  const good=ZQ.slice(-2).reverse().map(z=>z.zone).join("·");
+  $("#sum").innerHTML=`👉 ${best===h?`${WD[w]}요일 ${h}시는 앞뒤 ${f}시간 안에서 가장 한가한 시각이에요`:`${WD[w]}요일 ${h}시 대신 <b>${best}시</b>에 오면 주차된 차가 약 <b>${save}%</b> 적어요`}`+
+    ` · ${near(depB)?`나갈 때 <b>${xpk}시</b> 전후는 피하세요`:`나가는 차는 ${xpk}시에 가장 많아요`} · 만차 기록이 적었던 구역 <b>${good}</b>`;
+  {const col=occ.map(r=>r[h]),dm=col.indexOf(Math.min(...col)),o=w===5?6:w===6?5:null,
+     pc=Math.round((1-col[dm]/col[w])*100),od=o==null?0:col[o]>col[w]?Math.round((1-col[w]/col[o])*100):-Math.round((1-col[o]/col[w])*100);
+   $("#alt").innerHTML=`📅 <b>요일을 바꿀 수 있다면</b> — `+(dm===w?`${h}시에는 ${WD[w]}요일이 일주일 중 가장 한가해요`:
+     `${h}시 기준 가장 한가한 요일은 <b>${WD[dm]}요일</b>(${WD[w]}요일보다 주차된 차가 약 ${pc}% 적음)`)+
+     (o!=null?` · 주말끼리는 ${od>0?`${WD[w]}요일이 ${WD[o]}요일보다 약 ${od}% 한가해요`:od<0?`${WD[o]}요일이 약 ${-od}% 더 한가해요`:"두 요일이 비슷해요"}`:"");}
+  const SA=D.subway&&D.subway.alight[w],sa=SA&&SA[h],sp=SA?SA.indexOf(Math.max(...SA.filter(v=>v!=null))):null;
+  $("#tip").innerHTML=(lv==="붐빔"?`🚗 <b>붐비는 시간입니다.</b> 시간을 옮기기 어렵다면 대중교통을 권합니다 — 지하철 올림픽공원역(5·9호선)·몽촌토성역(8호선)·한성백제역(9호선)<br>`:"")+
+    (sa!=null&&SA?`🚇 공원 앞 지하철역도 함께 보세요 — 올림픽공원(5·9호선)·몽촌토성·한성백제역 하차가 합쳐서 ${WD[w]}요일 ${h}시에 약 ${fmt(sa)}명, ${WD[w]}요일은 ${sp}시(약 ${fmt(SA[sp])}명)에 가장 많습니다 <span class="note">(서울교통공사 2025년 평균)</span>`:"");
+  $("#resnote").textContent=`계산 근거: ${D.park.period[0]} ~ ${D.park.period[1]} 올림픽공원 입·출차 ${fmt(D.park.n)}건을 요일·시간대별로 평균. 동시 주차 대수는 그 시간(예: 15시~16시) 동안 공원 안에 머문 차의 평균 대수이고, 붐빔 정도는 가장 붐비는 시간대(=100)와 비교한 값입니다.`;
+  document.querySelectorAll(".heat .c").forEach(c=>c.classList.toggle("sel",+c.dataset.w===w&&+c.dataset.h===h));
+}
+const share=()=>history.replaceState(null,"",`#time?wd=${$("#wd").value}&hr=${$("#hr").value}&flex=${$("#flex").value}`);
+["wd","hr","flex"].forEach(i=>$("#"+i).onchange=()=>{advise();share()});
+$("#hm").onchange=drawHeat;
+drawHeat();advise();
+{const lab=["30분 미만","30분~1시간","1~2시간","2~3시간","3~5시간","5~10시간","10시간 이상"],s=D.park.stayDist,t=s.reduce((a,b)=>a+b,0),mx=Math.max(...s);
+ $("#stay").innerHTML=s.map((v,i)=>`<div class="zone" style="grid-template-columns:96px 1fr 110px"><span>${lab[i]}</span><div class="stack" style="background:#eef2f0"><i style="width:${v/mx*100}%;background:var(--brand)"></i></div><span class="t">${(v/t*100).toFixed(1)}% · ${fmt(v)}대</span></div>`).join("");}
+{const dl=D.park.daily,mx=Math.max(...dl.map(x=>x[1]));
+ $("#daily").innerHTML=dl.map(x=>`<div class="${x[2]>=5?"we":""}" style="height:${x[1]/mx*100}%" title="${x[0]} (${WD[x[2]]}) ${fmt(x[1])}대"><span>${+x[0].slice(8)}</span></div>`).join("");
+ const top=[...dl].sort((a,b)=>b[1]-a[1])[0];
+ $("#dailyhint").textContent=`${D.park.period[0].slice(0,7)} 한 달 · 하루 평균 ${fmt(D.park.n/dl.length)}대 · 최다 ${top[0]}(${WD[top[2]]}) ${fmt(top[1])}대`;}
+/* ---------- 주차구역 ---------- */
+{const z=[...D.cong.zones].sort((a,b)=>b.full/b.n-a.full/a.n);
+ $("#zonehint").textContent=`주차구역별 혼잡 상태 기록 ${fmt(D.cong.n)}건 (${D.cong.period[0]} ~ ${D.cong.period[1]}). 만차 비율이 높은 순서입니다.`;
+ $("#zones").innerHTML=z.map(x=>{const fh=[...x.fullHours].sort((a,b)=>b[1]-a[1]).slice(0,2).map(a=>a[0]+"시").join("·");
+  return `<div class="zone"><b>${x.zone}</b><div class="stack"><i style="width:${x.ok/x.n*100}%;background:var(--ok)"></i><i style="width:${x.busy/x.n*100}%;background:var(--busy)"></i><i style="width:${x.full/x.n*100}%;background:var(--full)"></i></div><span class="t note">만차 ${Math.round(x.full/x.n*100)}% (${x.n}건)${fh?" · 주로 "+fh:""}</span></div>`}).join("");
+ const mx=Math.max(...D.cong.byWeekday);
+ $("#cwd").innerHTML=D.cong.byWeekday.map((v,i)=>`<div class="${i>=5?"we":""}" style="height:${v/mx*100}%" title="${fmt(v)}건"><span>${WD[i]} ${v}</span></div>`).join("");}
+/* ---------- 월별 ---------- */
+{const places=[...new Set(D.monthly.map(x=>x.place))];$("#place").innerHTML=places.map(p=>`<option>${p}</option>`).join("");
+ const draw=()=>{const p=$("#place").value,r=D.monthly.filter(x=>x.place===p),ys=[...new Set(r.map(x=>x.y))].sort();
+  const avg=[...Array(12)].map((_,i)=>{const a=r.filter(x=>x.m===i+1).map(x=>x.n);return a.reduce((s,v)=>s+v,0)/a.length}),mx=Math.max(...avg),mn=Math.min(...avg);
+  $("#mbars").innerHTML=avg.map((v,i)=>`<div class="${v===mx?"we":""}" style="height:${v/mx*100}%" title="${fmt(v)}대"><span>${i+1}월</span></div>`).join("");
+  $("#mnote").textContent=`가장 붐비는 달 ${avg.indexOf(mx)+1}월(평균 ${fmt(mx)}대), 가장 한가한 달 ${avg.indexOf(mn)+1}월(평균 ${fmt(mn)}대) — ${(mx/mn).toFixed(1)}배 차이`;
+  $("#mtable").innerHTML=`<tr><th>연도</th>${[...Array(12)].map((_,i)=>`<th class="r">${i+1}월</th>`).join("")}</tr>`+ys.map(y=>`<tr><td>${y}</td>${[...Array(12)].map((_,i)=>{const o=r.find(x=>x.y===y&&x.m===i+1);return `<td class="r">${o?fmt(o.n):"-"}</td>`}).join("")}</tr>`).join("");};
+ $("#place").onchange=draw;draw();
+ const m={};D.tennis.forEach(x=>m[x.ym]=(m[x.ym]||0)+x.n);const k=Object.keys(m).sort(),mx=Math.max(...Object.values(m));
+ $("#tbars").innerHTML=k.map(y=>`<div class="${m[y]===mx?"we":""}" style="height:${m[y]/mx*100}%" title="${y} ${fmt(m[y])}명"><span>${y.slice(5)==="01"?y.slice(2,4)+"년":""}</span></div>`).join("");
+ const pk=k.find(y=>m[y]===mx);$("#tnote").textContent=`${k[0]} ~ ${k[k.length-1]} · 최다 ${pk} ${fmt(mx)}명`;}
+/* ---------- 강좌 ---------- */
+{const C=D.courses,centers=[...new Set(C.map(x=>x[0]))];
+ $("#cc").innerHTML='<option value="">전체</option>'+centers.map(c=>`<option>${c}</option>`).join("");
+ $("#chint").textContent="4개 스포츠센터 강좌 "+fmt(C.length)+"개 (기준 월: "+centers.map(c=>c+" "+D.courseMonth[c]).join(", ")+"). 올림픽공원 안 두 센터(올림픽수영장·올림픽스포츠센터) 강좌는 '붐빔 보기'로 그 요일·시각의 주차 붐빔을 바로 볼 수 있습니다. 분당·일산스포츠센터는 공원 밖(성남·고양)에 있는 기관 운영 센터입니다.";
+ const INPARK=new Set(["올림픽수영장","올림픽스포츠센터"]),dayOf=(days,d)=>{const L=days.split(",").map(z=>WD.indexOf(z.trim())).filter(i=>i>=0);return d&&L.includes(WD.indexOf(d))?WD.indexOf(d):(L[0]??0)};
+ $("#ctable").onclick=e=>{const b=e.target.closest(".lnk");if(!b)return;show("time");$("#wd").value=b.dataset.wd;$("#hr").value=b.dataset.hr;advise();share();window.scrollTo({top:0,behavior:"smooth"})};
+ const sports=()=>{const c=$("#cc").value,s=[...new Set(C.filter(x=>!c||x[0]===c).map(x=>x[1]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko"));
+  $("#cs").innerHTML='<option value="">전체</option>'+s.map(x=>`<option>${x}</option>`).join("")};
+ const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+ const draw=()=>{const c=$("#cc").value,s=$("#cs").value,d=$("#cd").value,t=$("#ct").value,f=+$("#cf").value,q=$("#cq").value.trim();
+  setHash("course",{c,s,d,t,f:$("#cf").value,q});
+  const [t0,t1]=t?t.split("-").map(Number):[0,24];
+  const r=C.filter(x=>(!c||x[0]===c)&&(!s||x[1]===s)&&(!d||x[4].split(",").includes(d))&&(!f||x[6]<=f)&&(!q||(x[1]+x[2]+x[5]).includes(q))&&(()=>{const h=parseInt(x[3]);return isNaN(h)?!t:(h>=t0&&h<t1)})())
+   .sort((a,b)=>a[6]-b[6]||a[3].localeCompare(b[3]));
+  $("#ccount").textContent=`${fmt(r.length)}개 강좌${r.length>200?" (수강료 낮은 순 200개 표시)":""}`;
+  $("#ctable").innerHTML="<tr><th>센터</th><th>종목</th><th>강좌</th><th>시간</th><th>요일</th><th>대상</th><th class='r'>수강료</th><th class='r'>정원</th></tr>"+
+   r.slice(0,200).map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}${INPARK.has(x[0])&&!isNaN(parseInt(x[3]))?` <button class="lnk" data-wd="${dayOf(x[4],d)}" data-hr="${Math.min(23,Math.max(6,parseInt(x[3])))}" aria-label="${esc(x[2])} 시간의 주차 붐빔 보기">붐빔 보기</button>`:""}</td><td>${esc(x[4])}</td><td>${esc(x[5])}</td><td class="r">${fmt(x[6])}원</td><td class="r">${x[7]}명</td></tr>`).join("");};
+ $("#cc").onchange=()=>{sports();draw()};["cs","cd","ct","cf"].forEach(i=>$("#"+i).onchange=draw);$("#cq").oninput=draw;sports();draw();
+ /* ---------- FAQ ---------- */
+ const fd=()=>{const q=$("#fq").value.trim();setHash("faq",{q});const r=D.faq.filter(x=>!q||(x.q+x.a).includes(q));
+  $("#faqs").innerHTML=r.map(x=>`<details style="border-bottom:1px solid var(--line);padding:9px 0"><summary style="cursor:pointer;font-weight:600">${esc(x.q)}</summary><p style="margin:8px 0 0;font-size:14px;white-space:pre-line">${esc(x.a)}</p></details>`).join("")||'<p class="note">검색 결과가 없습니다.</p>'};
+ $("#fq").oninput=fd;fd();}
+$("#src").textContent=`올림픽공원 입출차 정보(${D.park.period[0]}~${D.park.period[1]}) · 주차장 혼잡도 정보(${D.cong.period[0]}~${D.cong.period[1]}) · 월별주차현황(2023~2025) · 테니스장 이용 정보 · 올림픽수영장/올림픽스포츠센터/분당·일산스포츠센터 강좌정보 · 자주 묻는 질문정보 (2026-11-23 내려받음) · 타 기관: 서울교통공사 역별 일별 시간대별 승하차인원 2025년 중 올림픽공원·몽촌토성역 (2026-11-24 내려받음) — 화면 생성일 ${D.built}`;
+/* ---------- 공유 링크: #time?wd=5&hr=15&flex=3 · #course?q=수영&d=토 · #faq?q=주차 ---------- */
+{const hs=location.hash.slice(1),qi=hs.indexOf("?"),ht=decodeURIComponent(qi<0?hs:hs.slice(0,qi)),qp=new URLSearchParams(qi<0?"":hs.slice(qi+1));
+ if(ht&&document.getElementById(ht)&&document.querySelector(`#tabs button[data-t="${ht}"]`))show(ht);
+ const set=(id,k)=>{if(qp.has(k)&&[...($("#"+id).options||[])].some(o=>o.value===qp.get(k)))$("#"+id).value=qp.get(k)};
+ set("wd","wd");set("hr","hr");set("flex","flex");advise();
+ if(ht==="course"){set("cc","c");$("#cc").onchange();set("cs","s");set("cd","d");set("ct","t");set("cf","f");if(qp.has("q"))$("#cq").value=qp.get("q");$("#cq").oninput()}
+ if(ht==="faq"&&qp.has("q")){$("#fq").value=qp.get("q");$("#fq").oninput()}
+ READY=true;}
+</script>
+</body>
+</html>
